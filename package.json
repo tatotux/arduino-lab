@@ -1,0 +1,40 @@
+{
+  "name": "arduino-lab",
+  "version": "1.0.0",
+  "description": "Browser function-block (PLC-style) editor and simulator for Arduino Uno, with sketch generation and arduino-cli compile.",
+  "license": "MIT",
+  "author": "Eduardo Uribe (https://github.com/tatotux)",
+  "homepage": "https://github.com/tatotux/arduino-lab#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tatotux/arduino-lab.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tatotux/arduino-lab/issues"
+  },
+  "keywords": [
+    "arduino",
+    "plc",
+    "fbd",
+    "iec-61131-3",
+    "simulator",
+    "education",
+    "iot"
+  ],
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "playwright test",
+    "test:compile": "node scripts/verify-compiler.mjs",
+    "test:avr": "node scripts/verify-avr.mjs",
+    "backup": "node scripts/backup.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.0",
+    "avr8js": "^0.21.1"
+  }
+}

@@ -1,0 +1,21 @@
+# systemd user unit. Copy to ~/.config/systemd/user/arduino-lab.service,
+# adjust the paths, then: systemctl --user daemon-reload && systemctl --user enable --now arduino-lab
+[Unit]
+Description=Arduino Lab
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/arduino-lab
+ExecStart=/usr/bin/env node --env-file-if-exists=.env server.mjs
+# Put HOST, PORT, APP_ORIGIN, TLS_KEY, TLS_CERT and ARDUINO_CLI in .env (see .env.example).
+Environment=ARDUINO_UPDATER_ENABLE_NOTIFICATION=false
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=default.target
