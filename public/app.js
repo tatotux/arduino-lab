@@ -1,3 +1,6 @@
+import { browserProjects } from "./browser-projects.js";
+const localOnly = document.documentElement.hasAttribute("data-browser-only");
+const savedLabel = localOnly ? "Saved on device · v" : "Saved on server · v";
 import {
   KINDS,
   uid,
@@ -58,6 +61,7 @@ function toast(text) {
   toast.timer = setTimeout(() => $("#toast").classList.remove("show"), 4000);
 }
 async function api(url, options = {}) {
+  if (localOnly) return browserProjects(url, options);
   const res = await fetch(url, {
     ...options,
     headers: { "Content-Type": "application/json", ...options.headers },
@@ -145,7 +149,7 @@ async function save() {
         setStatus(
           dirty
             ? "Unsaved changes…"
-            : "Saved on server · v" + version,
+            : savedLabel + version,
         );
         localSet();
       }
@@ -169,7 +173,7 @@ async function refresh() {
   try {
     list = (await api("/api/projects")).projects;
   } catch (e) {
-    toast("Server not available. You can recover your local draft.");
+    toast("Storage unavailable. Check your browser settings or recover your draft.");
   }
 }
 function setProject(next, v = 0, isDirty = false) {
@@ -192,7 +196,7 @@ function setProject(next, v = 0, isDirty = false) {
   view = "editor";
   zoom = innerWidth < 600 ? 0.78 : 1;
   setStatus(
-    isDirty ? "Draft recovered" : "Saved on server · v" + v,
+    isDirty ? "Draft recovered" : savedLabel + v,
   );
   localSet();
   render();
@@ -232,7 +236,7 @@ function shell() {
     (view === "home" ? "active" : "") +
     '" data-action="home"><span class="nav-icon">▦</span> My projects</button><button class="nav-button ' +
     (view === "examples" ? "active" : "") +
-    '" data-action="examples"><span class="nav-icon">◇</span> Browse examples</button><button class="nav-button" data-action="help"><span class="nav-icon">⌘</span> Getting started</button></nav><div class="side-bottom"><div class="side-board"><span class="eyebrow">YOUR BOARD</span><strong>Arduino Uno</strong>ATmega328P · 16 MHz<br><span class="dot"></span> Simulation + real hardware</div><span class="dot"></span> Workshop on your server<br>Projects shared on this network</div></aside><main class="main"><header class="topbar"><button class="mobile-brand ghost" data-action="home"><img src="/icon.svg" alt="">arduinolab</button><div class="breadcrumb">Your digital workshop <span style="margin:0 10px">/</span> <strong>' +
+    '" data-action="examples"><span class="nav-icon">◇</span> Browse examples</button><button class="nav-button" data-action="help"><span class="nav-icon">⌘</span> Getting started</button></nav><div class="side-bottom"><div class="side-board"><span class="eyebrow">YOUR BOARD</span><strong>Arduino Uno</strong>ATmega328P · 16 MHz<br><span class="dot"></span> Simulation + real hardware</div><span class="dot"></span> ' + (localOnly ? "Browser workshop<br>Projects on this device" : "Workshop on your server<br>Projects shared on this network") + '</div></aside><main class="main"><header class="topbar"><button class="mobile-brand ghost" data-action="home"><img src="/icon.svg" alt="">arduinolab</button><div class="breadcrumb">Your digital workshop <span style="margin:0 10px">/</span> <strong>' +
     (view === "editor"
       ? "Project editor"
       : view === "examples"
@@ -293,7 +297,7 @@ function renderHome() {
         [1, 5, 4].map((i) => exampleCard(i)).join("") +
         "</div>"
       : "") +
-    '<div class="hint-row"><span>◇</span><span>Functional simulation of logic and I/O. Pins and wiring documented for Arduino Uno. Saving to the server needs a connection.</span></div></div>';
+    '<div class="hint-row"><span>◇</span><span>Functional simulation of logic and I/O. Pins and wiring documented for Arduino Uno. Export your projects to keep a backup.</span></div></div>';
 }
 function cards() {
   return view === "examples"
@@ -841,7 +845,7 @@ function codeView() {
     code = "// " + e.message;
   }
   return (
-    '<div class="code-view"><div class="between wrap"><div><h2>Ready to leave the screen.</h2><p class="mode-note">Arduino code generated from your diagram. Real compile for Uno on the server.</p></div><button class="primary" data-action="compile" ' +
+    '<div class="code-view"><div class="between wrap"><div><h2>Ready to leave the screen.</h2><p class="mode-note">Arduino code generated from your diagram. Download the sketch for Arduino IDE.</p></div><button class="primary" data-action="compile" ' + (localOnly ? 'style="display:none" disabled ' : '') +
     (building ? "disabled" : "") +
     ">" +
     (building ? "Compiling…" : "✓ Compile for Uno") +
@@ -1078,7 +1082,7 @@ function guide() {
     pinout(p)
       .map((r) => r.component + " [" + r.pin + "]\n" + r.wiring)
       .join("\n\n") +
-    "\n\n1. Disconnect power before wiring.\n2. Wire exactly the pins listed, with a common GND.\n3. External LED: 330 Ω resistor in series. Motors and loads: use a driver, never a pin directly.\n4. Servo: external regulated supply and common GND.\n5. Open sketch.ino in Arduino IDE, pick Uno and the USB port, compile and upload; or use Compile/Upload in the app with the board plugged into the server.\n6. The simulation models logic in 10 ms cycles. It does not model electricity, bounce, tolerances, power draw or faults.\n"
+    "\n\n1. Disconnect power before wiring.\n2. Wire exactly the pins listed, with a common GND.\n3. External LED: 330 Ω resistor in series. Motors and loads: use a driver, never a pin directly.\n4. Servo: external regulated supply and common GND.\n5. Open sketch.ino in Arduino IDE, pick Uno and the USB port, compile and upload.\n6. The simulation models logic in 10 ms cycles. It does not model electricity, bounce, tolerances, power draw or faults.\n"
   );
 }
 async function handle(action, el) {
@@ -1345,7 +1349,7 @@ async function handle(action, el) {
         "Delete this project?",
         "<p>This deletes <strong>" +
           esc(p.name) +
-          "</strong> and its versions from the server. You can export a copy first.</p>",
+          "</strong> and its versions. You can export a copy first.</p>",
         '<button data-action="export">Export JSON</button><button class="danger" data-action="delete-project">Delete for good</button>',
       );
       return;
@@ -1441,7 +1445,7 @@ async function handle(action, el) {
     case "help":
       modal(
         "From an idea to your Arduino.",
-        '<div style="line-height:1.8"><h3>1. Build</h3><p>Create a project or open an example. Add blocks, drag them and wire an output to an input. You can also connect from the inspector dropdowns.</p><h3>2. Simulate</h3><p>Press Simulate. Buttons have two actions, Press and Release, so they are easy to use with one finger. Active wires light up. Watch timing and signals in Monitor.</p><h3>3. Connect your board</h3><p>Circuit shows the pins. In Code you can download the wiring guide and the .ino sketch, or compile a .hex firmware. To upload from your phone, plug the Uno into the server over USB and use Upload to Arduino.</p><h3>Your work, saved</h3><p>Projects save automatically on this server and keep 30 versions. A local draft protects you if the connection drops. The project space is shared with everyone on your network.</p><h3>What the lab covers</h3><p>FBD editor and functional simulator for Arduino Uno. It does not run arbitrary sketches or simulate current, resistors, bounce, sensor protocols or the full CPU. Real loads need correct wiring and power.</p><p class="muted">iPhone: Safari → Share → Add to Home Screen. For HTTPS, serve the app with a certificate your phone trusts.</p></div>',
+        '<div style="line-height:1.8"><h3>1. Build</h3><p>Create a project or open an example. Add blocks, drag them and wire an output to an input. You can also connect from the inspector dropdowns.</p><h3>2. Simulate</h3><p>Press Simulate. Buttons have two actions, Press and Release, so they are easy to use with one finger. Active wires light up. Watch timing and signals in Monitor.</p><h3>3. Connect your board</h3><p>Circuit shows the pins. In Code you can download the wiring guide and the .ino sketch. Open the sketch in Arduino IDE to compile and upload.</p><h3>Your work, saved</h3><p>Projects save automatically and keep 30 versions. Export a JSON backup before clearing your data.</p><h3>What the lab covers</h3><p>FBD editor and functional simulator for Arduino Uno. It does not run arbitrary sketches or simulate current, resistors, bounce, sensor protocols or the full CPU. Real loads need correct wiring and power.</p><p class="muted">iPhone: Safari → Share → Add to Home Screen. For HTTPS, serve the app with a certificate your phone trusts.</p></div>',
       );
       return;
   }

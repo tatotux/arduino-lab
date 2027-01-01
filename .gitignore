@@ -16,3 +16,4 @@ playwright-report/
 *.crt
 .DS_Store
 ._*
+dist/
