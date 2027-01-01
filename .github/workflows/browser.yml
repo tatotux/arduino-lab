@@ -17,3 +17,6 @@ jobs:
       - run: npm run pages
       - run: grep -q data-browser-only dist/index.html
       - run: find dist -name '*.js'  -print0 | xargs -0 -n1 node --check
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:e2e

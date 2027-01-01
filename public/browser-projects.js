@@ -1,9 +1,10 @@
+import { t } from "./i18n.js";
 // One storage key per project keeps unrelated edits independent across tabs.
 const prefix = "arduino-lab:v1:";
 export function browserProjects(url, options = {}, storage = localStorage) {
   const [root, id, revisions, number] = url.slice(5).split("/");
   if (root !== "projects")
-    throw new Error("This feature needs the self-hosted edition.");
+    throw new Error(t("This feature needs the self-hosted edition."));
   const load = (key) => JSON.parse(storage.getItem(key) || "[]");
   if (!id) {
     const projects = Object.keys(storage)
@@ -25,14 +26,14 @@ export function browserProjects(url, options = {}, storage = localStorage) {
   if (options.method === "PUT" || options.method === "DELETE") {
     const body = JSON.parse(options.body);
     if (body.version !== version)
-      throw Object.assign(new Error("Changed in another tab. Save a copy."), {
+      throw Object.assign(new Error(t("Changed in another tab. Save a copy.")), {
         status: 409,
       });
     if (options.method === "DELETE") {
       storage.removeItem(key);
       return {};
     }
-    if (body.project.id !== id) throw new Error("Unexpected project ID.");
+    if (body.project.id !== id) throw new Error(t("Unexpected project ID."));
     history.unshift({
       project: body.project,
       updated: Date.now(),
@@ -45,6 +46,6 @@ export function browserProjects(url, options = {}, storage = localStorage) {
   const item = number
     ? history.find((r) => r.version === Number(number))
     : history[0];
-  if (!item) throw new Error("Project version not found on this device.");
+  if (!item) throw new Error(t("Project version not found on this device."));
   return item;
 }

@@ -2,6 +2,8 @@
 
 Arduino Lab is a browser editor where you wire function blocks, the way you would on a PLC, and run them on an Arduino Uno. You drag a button, a timer and an LED onto the canvas, connect them, press **Simulate**, and watch the signals change every 10 ms. When it works on screen, the app writes the Arduino sketch for you and can compile it with `arduino-cli`.
 
+The browser and self-hosted editions open in Spanish for Spanish language browsers and English otherwise. Use **Español** or **English** to save a preference on this device. A link with `?lang=es` or `?lang=en` temporarily overrides it.
+
 It is meant for robotics and IoT classes and for makers: you learn timers, latches and counters on a phone or laptop first, then move the same logic to a real board.
 
 ![Arduino Lab editor](docs/screenshot.png)

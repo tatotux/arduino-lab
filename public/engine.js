@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 export const SCAN_MS = 10;
 const kind = (name, group, inputs, symbol, defaults = {}, physical = null) => ({
   name,
@@ -8,30 +9,30 @@ const kind = (name, group, inputs, symbol, defaults = {}, physical = null) => ({
   physical,
 });
 export const KINDS = {
-  button: kind("Push button", "Inputs", [], "↧", { pin: "2" }, "input"),
-  switch: kind("Switch", "Inputs", [], "⏻", { pin: "3" }, "input"),
-  analog: kind("Potentiometer", "Inputs", [], "◴", { pin: "A0" }, "analog"),
-  constant: kind("Constant", "Inputs", [], "#", { value: 1 }),
-  clock: kind("Clock", "Inputs", [], "↻", {
+  button: kind(t("Push button"), t("Inputs"), [], "↧", { pin: "2" }, "input"),
+  switch: kind(t("Switch"), t("Inputs"), [], "⏻", { pin: "3" }, "input"),
+  analog: kind(t("Potentiometer"), t("Inputs"), [], "◴", { pin: "A0" }, "analog"),
+  constant: kind(t("Constant"), t("Inputs"), [], "#", { value: 1 }),
+  clock: kind(t("Clock"), t("Inputs"), [], "↻", {
     period: 1000,
     on: 500,
     phase: 0,
   }),
-  and: kind("AND", "Logic", ["A", "B"], "&"),
-  or: kind("OR", "Logic", ["A", "B"], "≥1"),
-  xor: kind("XOR", "Logic", ["A", "B"], "=1"),
-  nand: kind("NAND", "Logic", ["A", "B"], "!&"),
-  nor: kind("NOR", "Logic", ["A", "B"], "!≥1"),
-  not: kind("NOT", "Logic", ["IN"], "!"),
-  ton: kind("On delay", "Timers", ["IN"], "TON", { ms: 1500 }),
-  tof: kind("Off delay", "Timers", ["IN"], "TOF", { ms: 1500 }),
-  pulse: kind("Edge pulse", "Timers", ["IN"], "TP", { ms: 500 }),
-  latch: kind("Start / stop memory", "Memory", ["SET", "RESET"], "RS"),
-  counter: kind("Up counter", "Memory", ["CU", "RESET"], "CTU", {
+  and: kind("AND", t("Logic"), ["A", "B"], "&"),
+  or: kind("OR", t("Logic"), ["A", "B"], "≥1"),
+  xor: kind("XOR", t("Logic"), ["A", "B"], "=1"),
+  nand: kind("NAND", t("Logic"), ["A", "B"], "!&"),
+  nor: kind("NOR", t("Logic"), ["A", "B"], "!≥1"),
+  not: kind("NOT", t("Logic"), ["IN"], "!"),
+  ton: kind(t("On delay"), t("Timers"), ["IN"], "TON", { ms: 1500 }),
+  tof: kind(t("Off delay"), t("Timers"), ["IN"], "TOF", { ms: 1500 }),
+  pulse: kind(t("Edge pulse"), t("Timers"), ["IN"], "TP", { ms: 500 }),
+  latch: kind(t("Start / stop memory"), t("Memory"), ["SET", "RESET"], "RS"),
+  counter: kind(t("Up counter"), t("Memory"), ["CU", "RESET"], "CTU", {
     preset: 5,
   }),
-  compare: kind("Compare", "Analog", ["A", "B"], "≥", { op: ">=" }),
-  map: kind("Scale signal", "Analog", ["IN"], "↗", {
+  compare: kind(t("Compare"), t("Analog"), ["A", "B"], "≥", { op: ">=" }),
+  map: kind(t("Scale signal"), t("Analog"), ["IN"], "↗", {
     inMin: 0,
     inMax: 1023,
     outMin: 0,
@@ -39,25 +40,25 @@ export const KINDS = {
   }),
   led: kind(
     "LED",
-    "Outputs",
+    t("Outputs"),
     ["IN"],
     "◉",
     { pin: "13", color: "#f9b84a" },
     "output",
   ),
   output: kind(
-    "Digital output",
-    "Outputs",
+    t("Digital output"),
+    t("Outputs"),
     ["IN"],
     "Q",
     { pin: "8" },
     "output",
   ),
-  pwm: kind("Dimmable LED · PWM", "Outputs", ["IN"], "≈", { pin: "5" }, "pwm"),
-  servo: kind("Servo motor", "Outputs", ["IN"], "↗", { pin: "9" }, "servo"),
+  pwm: kind(t("Dimmable LED · PWM"), t("Outputs"), ["IN"], "≈", { pin: "5" }, "pwm"),
+  servo: kind(t("Servo motor"), t("Outputs"), ["IN"], "↗", { pin: "9" }, "servo"),
   buzzer: kind(
-    "Passive buzzer",
-    "Outputs",
+    t("Passive buzzer"),
+    t("Outputs"),
     ["IN"],
     "♪",
     { pin: "8", frequency: 1000 },
@@ -80,7 +81,7 @@ export function node(type, x = 80, y = 80, params = {}) {
     params: { ...KINDS[type].defaults, ...params },
   };
 }
-export function project(name = "Untitled project") {
+export function project(name = t("Untitled project")) {
   return { schema: 1, id: uid(), name, board: "uno", nodes: [], wires: [] };
 }
 export const digitalPins = Array.from({ length: 12 }, (_, i) => String(i + 2));
@@ -106,10 +107,10 @@ export function validate(p) {
     !Array.isArray(p.nodes) ||
     !Array.isArray(p.wires)
   )
-    return { errors: ["Invalid project format."], warnings, order: [] };
+    return { errors: [t("Invalid project format.")], warnings, order: [] };
   if (p.nodes.length > 80 || p.wires.length > 200)
     return {
-      errors: ["Limit: 80 blocks and 200 wires."],
+      errors: [t("Limit: 80 blocks and 200 wires.")],
       warnings,
       order: [],
     };
@@ -134,7 +135,7 @@ export function validate(p) {
       !n.params ||
       typeof n.params !== "object"
     ) {
-      errors.push("Invalid block or duplicate id.");
+      errors.push(t("Invalid block or duplicate id."));
       continue;
     }
     byId.set(n.id, n);
@@ -144,7 +145,7 @@ export function validate(p) {
         typeof value === "number" &&
         (!Number.isInteger(actual) || actual < 0 || actual > 60000)
       )
-        errors.push(n.label + ": parameter " + key + " is invalid (0–60000).");
+        errors.push(n.label + t(": parameter ") + key + t(" is invalid (0–60000)."));
     }
     if (
       n.type === "clock" &&
@@ -152,31 +153,31 @@ export function validate(p) {
         n.params.on > n.params.period ||
         n.params.phase >= n.params.period)
     )
-      errors.push(n.label + ": check period, on time and phase.");
+      errors.push(n.label + t(": check period, on time and phase."));
     if (["ton", "tof", "pulse"].includes(n.type) && n.params.ms < 10)
-      errors.push(n.label + ": minimum time is 10 ms.");
+      errors.push(n.label + t(": minimum time is 10 ms."));
     if (n.type === "map" && n.params.inMin >= n.params.inMax)
-      errors.push(n.label + ": input min must be lower than input max.");
+      errors.push(n.label + t(": input min must be lower than input max."));
     if (
       n.type === "compare" &&
       ![">=", "<=", ">", "<", "==", "!="].includes(n.params.op)
     )
-      errors.push("Invalid comparison.");
+      errors.push(t("Invalid comparison."));
     if (
       n.type === "buzzer" &&
       (n.params.frequency < 31 || n.params.frequency > 10000)
     )
-      errors.push("Buzzer frequency: 31–10000 Hz.");
+      errors.push(t("Buzzer frequency: 31–10000 Hz."));
     if (KINDS[n.type].physical) {
       if (!allowedPins(n).includes(n.params.pin))
-        errors.push(n.label + ": pick a compatible pin.");
+        errors.push(n.label + t(": pick a compatible pin."));
       else if (pins.has(n.params.pin))
         errors.push(
           "Pin " +
             n.params.pin +
-            " is shared by " +
+            t(" is shared by ") +
             pins.get(n.params.pin) +
-            " and " +
+            t(" and ") +
             n.label +
             ".",
         );
@@ -197,19 +198,19 @@ export function validate(p) {
       w.port >= KINDS[byId.get(w.to)?.type]?.inputs.length ||
       w.from === w.to
     ) {
-      errors.push("Wire with invalid ends.");
+      errors.push(t("Wire with invalid ends."));
       continue;
     }
     if (
       KINDS[byId.get(w.from).type].physical &&
       !["input", "analog"].includes(KINDS[byId.get(w.from).type].physical)
     ) {
-      errors.push("A physical output cannot feed another block.");
+      errors.push(t("A physical output cannot feed another block."));
       continue;
     }
     const key = w.to + ":" + w.port;
     if (ports.has(key)) {
-      errors.push("Two wires on the same input.");
+      errors.push(t("Two wires on the same input."));
       continue;
     }
     ports.add(key);
@@ -231,29 +232,29 @@ export function validate(p) {
   }
   if (order.length !== p.nodes.length)
     errors.push(
-      "The wires form a loop. Use an RS memory or a counter to keep state.",
+      t("The wires form a loop. Use an RS memory or a counter to keep state."),
     );
   for (const n of p.nodes)
     KINDS[n.type].inputs.forEach((name, i) => {
       if (!ports.has(n.id + ":" + i))
         warnings.push(
-          n.label + ": input " + name + " not connected (value 0).",
+          n.label + t(": input ") + name + t(" not connected (value 0)."),
         );
     });
   if (
     p.nodes.some((n) => n.type === "servo") &&
     p.nodes.some((n) => n.type === "pwm" && ["9", "10"].includes(n.params.pin))
   )
-    errors.push("Servo uses Timer1: PWM on D9/D10 is not available.");
+    errors.push(t("Servo uses Timer1: PWM on D9/D10 is not available."));
   if (
     p.nodes.some((n) => n.type === "buzzer") &&
     p.nodes.some((n) => n.type === "pwm" && ["3", "11"].includes(n.params.pin))
   )
     errors.push(
-      "The buzzer uses Timer2: PWM on D3/D11 is not available.",
+      t("The buzzer uses Timer2: PWM on D3/D11 is not available."),
     );
   if (p.nodes.filter((n) => n.type === "buzzer").length > 1)
-    errors.push("Arduino Uno supports one active tone() buzzer.");
+    errors.push(t("Arduino Uno supports one active tone() buzzer."));
   return { errors, warnings, order };
 }
 export function createRuntime() {
@@ -400,25 +401,25 @@ export function pinout(p) {
         kind = KINDS[n.type].physical;
       const wiring =
         kind === "input"
-          ? "Button/switch between D" +
+          ? t("Button/switch between D") +
             pin +
-            " and GND. INPUT_PULLUP: closed = 1."
+            t(" and GND. INPUT_PULLUP: closed = 1.")
           : kind === "analog"
-            ? "10 kΩ potentiometer: ends to 5V and GND, wiper to " + pin + "."
+            ? t("10 kΩ potentiometer: ends to 5V and GND, wiper to ") + pin + "."
             : kind === "servo"
-              ? "Signal to D" +
+              ? t("Signal to D") +
                 pin +
-                ". External regulated 5V supply; common GND."
+                t(". External regulated 5V supply; common GND.")
               : kind === "buzzer"
-                ? "Passive piezo buzzer: + to D" + pin + ", − to GND."
+                ? t("Passive piezo buzzer: + to D") + pin + t(", − to GND.")
                 : kind === "output" && n.type === "output"
                   ? "D" +
                     pin +
-                    " to the input of a suitable driver module; common GND. Never wire motors directly."
+                    t(" to the input of a suitable driver module; common GND. Never wire motors directly.")
                   : "D" +
                     pin +
-                    " → 330 Ω resistor → LED anode; cathode → GND." +
-                    (pin === "13" ? " Also lights the built-in LED." : "");
+                    t(" → 330 Ω resistor → LED anode; cathode → GND.") +
+                    (pin === "13" ? t(" Also lights the built-in LED.") : "");
       return {
         id: n.id,
         component: n.label,
@@ -432,14 +433,14 @@ export function pinout(p) {
 export function compile(p) {
   const checked = validate(p);
   if (checked.errors.length) throw new Error(checked.errors.join("\n"));
-  if (!p.nodes.length) throw new Error("Add blocks before compiling.");
+  if (!p.nodes.length) throw new Error(t("Add blocks before compiling."));
   const ids = new Map(checked.order.map((n, i) => [n.id, i])),
     source = new Map(p.wires.map((w) => [w.to + ":" + w.port, w.from]));
   const safe = (s) =>
     s.replace(/[\r\n]/g, " ").replace(/[^\p{L}\p{N} .,:;()°Ω→+−/_-]/gu, "");
   const lines = [
-    "// Arduino Lab — FBD logic, Arduino Uno",
-    "// Nominal 10 ms scan. No delay(); INPUT_PULLUP inputs are active LOW.",
+    t("// Arduino Lab — FBD logic, Arduino Uno"),
+    t("// Nominal 10 ms scan. No delay(); INPUT_PULLUP inputs are active LOW."),
     ...pinout(p).map((x) => "// " + safe(x.component) + ": " + safe(x.wiring)),
     "#include <Arduino.h>",
     "#include <math.h>",
