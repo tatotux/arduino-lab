@@ -1,8 +1,9 @@
-const CACHE = "arduino-lab-v1";
+const CACHE = "arduino-lab-v2";
 const FILES = [
   "/",
   "/styles.css",
   "/app.js",
+  "/browser-projects.js",
   "/engine.js",
   "/examples.js",
   "/icon.svg",

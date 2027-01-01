@@ -129,3 +129,10 @@ See [TEST_COVERAGE.md](TEST_COVERAGE.md) for what each suite covers.
 Created by Eduardo Uribe ([@tatotux](https://github.com/tatotux)). Released under the [MIT License](LICENSE).
 
 If you fork it, use it in a class or build something on top of it, please keep the copyright notice and add a link back to https://github.com/tatotux/arduino-lab. It helps other teachers and makers find the original.
+
+## Cloudflare Pages
+
+Use Node 24, build command `npm run pages` and output directory `dist`.
+This build runs entirely in the browser. Saves are local to this device.
+Use export to keep backups. Server-only operations require a separate
+self-hosted installation. Never publish the repository root or a data folder.

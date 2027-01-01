@@ -28,7 +28,8 @@
     "test:e2e": "playwright test",
     "test:compile": "node scripts/verify-compiler.mjs",
     "test:avr": "node scripts/verify-avr.mjs",
-    "backup": "node scripts/backup.mjs"
+    "backup": "node scripts/backup.mjs",
+    "pages": "node scripts/pages.mjs"
   },
   "engines": {
     "node": ">=24"
